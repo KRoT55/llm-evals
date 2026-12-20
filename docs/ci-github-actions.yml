@@ -1,0 +1,20 @@
+# Copy to .github/workflows/evals.yml (Claude's tools couldn't write into .github/).
+# Fast offline checks on every push; the real Claude run when ANTHROPIC_API_KEY is set as a secret.
+name: evals
+on: [push, pull_request]
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt && pip install -e .
+      - run: pytest -q
+      - name: Claude eval gate (fails on regressions v1 → v2)
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
+        env: {ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}"}
+        run: python -m llm_evals --compare v1 v2 --provider anthropic --gate --no-readme
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: eval-report, path: reports/}

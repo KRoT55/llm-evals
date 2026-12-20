@@ -1,0 +1,6 @@
+anthropic>=0.40
+pyyaml
+pandas>=2.0
+matplotlib>=3.7
+pstyle @ git+https://github.com/KRoT55/pstyle
+pytest
